@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Salto Quântico Pro - Teste de Chama</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes orbit {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .electron-orbit {
+            animation: orbit var(--duration) linear infinite;
+        }
+
+        .flame-gradient {
+            transition: all 0.5s ease;
+            filter: blur(25px);
+        }
+
+        .photon-ray {
+            position: absolute;
+            height: 2px;
+            background: white;
+            transform-origin: left center;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Efeito de Flash Realista */
+        #energy-flash {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 40;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(-2px, 2px);
+            }
+
+            50% {
+                transform: translate(2px, -2px);
+            }
+
+            75% {
+                transform: translate(-2px, -2px);
+            }
+        }
+
+        .shake-atom {
+            animation: shake 0.1s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-white min-h-screen flex flex-col font-sans overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="p-6 bg-slate-900 border-b border-slate-800 shadow-2xl text-center">
+        <h1
+            class="text-3xl font-black bg-gradient-to-r from-orange-400 via-yellow-300 to-red-500 bg-clip-text text-transparent uppercase tracking-tighter">
+            Teste de Chama: Salto Quântico Realista
+        </h1>
+        <p class="text-slate-500 mt-1 font-medium italic">Simulação de emissão de fótons por transição de nível de
+            energia</p>
+            <h2> © 2026 - Desenvolvido por [Professor Carlos Ribeiro de N. Santos] </h2>
+
+    </header>
+
+    <main class="flex-grow flex flex-col lg:flex-row p-6 gap-6 max-w-7xl mx-auto w-full">
+
+        <!-- Painel Lateral -->
+        <div class="lg:w-1/3 flex flex-col gap-4">
+            <div class="bg-slate-900 p-5 rounded-2xl shadow-xl border border-slate-800">
+                <h2 class="text-sm uppercase tracking-widest font-bold text-slate-500 mb-4">Elementos Metálicos</h2>
+                <div class="grid grid-cols-3 gap-3" id="metal-grid">
+                    <!-- Botões gerados via JS -->
+                </div>
+            </div>
+
+            <div id="info-panel"
+                class="bg-slate-900 p-6 rounded-2xl shadow-xl border border-slate-800 flex-grow relative overflow-hidden">
+                <div id="active-bg" class="absolute top-0 right-0 w-32 h-32 opacity-10 blur-3xl rounded-full"></div>
+                <h2 id="metal-name" class="text-3xl font-black text-white">Selecione</h2>
+                <p id="metal-symbol" class="text-orange-500 font-mono font-bold text-xl mb-4 italic">---</p>
+
+                <div class="space-y-5 relative z-10">
+                    <div>
+                        <span class="text-[10px] uppercase text-slate-500 font-black tracking-widest">Espectro de
+                            Emissão</span>
+                        <div id="color-pill"
+                            class="h-6 w-full rounded-lg mt-1 bg-slate-800 border border-slate-700 transition-all duration-500">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase text-slate-500 font-black tracking-widest">Fenômeno
+                            Físico</span>
+                        <p id="metal-desc" class="text-sm text-slate-400 mt-2 leading-relaxed">
+                            Selecione um cátion metálico para observar como seus elétrons reagem à energia térmica da
+                            chama.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="jump-trigger"
+                class="group bg-white hover:bg-orange-500 text-black hover:text-white font-black py-5 px-6 rounded-2xl transition-all transform active:scale-95 shadow-2xl flex items-center justify-center gap-3 overflow-hidden relative">
+                <span class="relative z-10">INDUZIR TRANSIÇÃO QUÂNTICA</span>
+                <div
+                    class="absolute inset-0 bg-orange-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                </div>
+            </button>
+        </div>
+
+        <!-- Área Experimental -->
+        <div class="lg:w-2/3 flex flex-col gap-4">
+            <div
+                class="bg-black rounded-3xl relative overflow-hidden flex-grow flex items-center justify-center border border-slate-800 shadow-[inset_0_0_100px_rgba(0,0,0,1)] h-[550px]">
+
+                <!-- Camada de Flash de Energia -->
+                <div id="energy-flash"></div>
+
+                <!-- Átomo de Bohr -->
+                <div id="atom-core" class="relative w-[450px] h-[450px] flex items-center justify-center">
+                    <!-- Núcleo -->
+                    <div id="nucleus"
+                        class="absolute w-12 h-12 bg-gradient-to-br from-red-600 via-orange-500 to-red-800 rounded-full z-20 shadow-[0_0_40px_rgba(239,68,68,0.4)] flex items-center justify-center">
+                        <div class="w-2 h-2 bg-white/20 rounded-full blur-[1px]"></div>
+                    </div>
+
+                    <!-- Órbitas (Níveis n=1, n=2, n=3) -->
+                    <div class="absolute w-32 h-32 border border-slate-800/50 rounded-full"></div>
+                    <div class="absolute w-64 h-64 border border-slate-800/50 rounded-full"></div>
+                    <div class="absolute w-96 h-96 border border-slate-900 rounded-full"></div>
+
+                    <!-- Elétron -->
+                    <div id="electron-path" class="absolute w-32 h-32 electron-orbit" style="--duration: 4s">
+                        <div id="electron"
+                            class="absolute top-0 left-1/2 -ml-3 w-6 h-6 bg-cyan-400 rounded-full shadow-[0_0_20px_#22d3ee] transition-all duration-500 z-30 border-2 border-white/30">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual da Chama -->
+                <div
+                    class="absolute bottom-8 left-8 flex items-center gap-4 bg-slate-900/40 p-3 rounded-2xl backdrop-blur-md border border-white/5">
+                    <div id="flame-visual"
+                        class="w-12 h-16 bg-orange-600 rounded-t-full rounded-b-lg flame-gradient opacity-90"
+                        style="clip-path: polygon(50% 0%, 100% 60%, 80% 100%, 20% 100%, 0% 60%);"></div>
+                    <div class="text-left">
+                        <span class="text-[9px] text-slate-500 block uppercase font-black">Fóton Detectado</span>
+                        <span id="wavelength-label" class="text-xs font-mono text-white">--- nm</span>
+                    </div>
+                </div>
+
+                <!-- Overlay de Emissão -->
+                <div id="emission-text"
+                    class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-100">
+                    <span class="text-6xl font-black italic tracking-tighter mix-blend-overlay">EMISSÃO</span>
+                </div>
+            </div>
+
+            <!-- Dados Técnicos -->
+            <div
+                class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800 text-[11px] text-slate-500 flex justify-between items-center">
+                <div class="flex gap-4">
+                    <span>ESTADO FUNDAMENTAL: <strong class="text-cyan-500">n=1</strong></span>
+                    <span>ESTADO EXCITADO: <strong class="text-white">n=3</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-white rounded-full animate-ping"></div>
+                    <span class="font-mono uppercase">Equação de Planck: E = h·ν</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const metals = [
+            { id: 'li', name: 'Lítio', symbol: 'Li+', color: '#ff0033', wl: '670.8', desc: 'Emissão intensa na faixa vermelha devido à transição de elétrons do nível 2p para 2s.' },
+            { id: 'na', name: 'Sódio', symbol: 'Na+', color: '#ffcc00', wl: '589.0', desc: 'O brilho amarelo característico é resultado do decaimento do orbital 3p para o 3s.' },
+            { id: 'k', name: 'Potássio', symbol: 'K+', color: '#e0b0ff', wl: '404.4', desc: 'Transição de alta energia que produz fótons na extremidade violeta do espectro visível.' },
+            { id: 'ca', name: 'Cálcio', symbol: 'Ca2+', color: '#ff8000', wl: '622.0', desc: 'Produz um tom laranja avermelhado; comum em pirotecnia para cores quentes.' },
+            { id: 'sr', name: 'Estrôncio', symbol: 'Sr2+', color: '#ff0000', wl: '606.3', desc: 'O vermelho profundo do Estrôncio é um dos padrões mais puros em espectroscopia.' },
+            { id: 'ba', name: 'Bário', symbol: 'Ba2+', color: '#ccff33', wl: '524.2', desc: 'A cor "verde maçã" indica uma transição energética moderada no espectro verde.' },
+            { id: 'cu', name: 'Cobre', symbol: 'Cu2+', color: '#00f5ff', wl: '510.5', desc: 'Cobre II emite luz verde-azulada deslumbrante sob calor intenso.' },
+            { id: 'cs', name: 'Césio', symbol: 'Cs+', color: '#0066ff', wl: '455.5', desc: 'Luz azul celeste característica, usada em relógios atômicos e eletrônica avançada.' },
+            { id: 'mg', name: 'Magnésio', symbol: 'Mg2+', color: '#ffffff', wl: '380.0', desc: 'A queima do magnésio libera radiação em quase todas as frequências visíveis.' }
+        ];
+
+        let activeMetal = null;
+        let isAnimating = false;
+
+        const grid = document.getElementById('metal-grid');
+        const electron = document.getElementById('electron');
+        const electronPath = document.getElementById('electron-path');
+        const jumpBtn = document.getElementById('jump-trigger');
+        const flame = document.getElementById('flame-visual');
+        const flash = document.getElementById('energy-flash');
+        const nucleus = document.getElementById('nucleus');
+        const container = document.getElementById('atom-core');
+
+        metals.forEach(metal => {
+            const btn = document.createElement('button');
+            btn.className = 'p-3 rounded-xl bg-slate-800 hover:bg-slate-700 transition-all flex flex-col items-center border border-slate-700 hover:border-slate-500 group';
+            btn.innerHTML = `<span class="font-black text-lg group-hover:scale-110 transition-transform">${metal.symbol.replace('+', '').replace('2+', '')}</span><span class="text-[8px] uppercase opacity-50 font-bold">${metal.name}</span>`;
+            btn.onclick = () => selectMetal(metal);
+            grid.appendChild(btn);
+        });
+
+        function selectMetal(metal) {
+            activeMetal = metal;
+            document.getElementById('metal-name').innerText = metal.name;
+            document.getElementById('metal-symbol').innerText = metal.symbol;
+            document.getElementById('metal-desc').innerText = metal.desc;
+            document.getElementById('color-pill').style.backgroundColor = metal.color;
+            document.getElementById('color-pill').style.boxShadow = `0 0 20px ${metal.color}44`;
+            document.getElementById('wavelength-label').innerText = `${metal.wl} nm`;
+            document.getElementById('active-bg').style.backgroundColor = metal.color;
+
+            flame.style.backgroundColor = metal.color;
+            flame.style.boxShadow = `0 0 60px ${metal.color}`;
+        }
+
+        async function triggerJump() {
+            if (!activeMetal || isAnimating) return;
+            isAnimating = true;
+            jumpBtn.disabled = true;
+
+            // 1. ABSORÇÃO DE ENERGIA (Subida para n=3)
+            electron.style.transform = 'translateY(-165px)'; // Vai para a órbita externa
+            electron.classList.remove('bg-cyan-400');
+            electron.classList.add('bg-white');
+            electron.style.boxShadow = `0 0 30px white, 0 0 10px white`;
+            electronPath.style.width = '384px';
+            electronPath.style.height = '384px';
+            electronPath.style.animationDuration = '8s'; // Elétron fica mais lento fora
+
+            await new Promise(r => setTimeout(r, 1500));
+
+            // 2. O INSTANTE QUÂNTICO (Decaimento e Raio)
+            // Flash estroboscópico
+            flash.style.background = `radial-gradient(circle, ${activeMetal.color} 0%, rgba(0,0,0,0) 80%)`;
+            flash.style.opacity = '1';
+
+            // Vibração do átomo
+            nucleus.classList.add('shake-atom');
+            document.getElementById('emission-text').style.opacity = '0.4';
+            document.getElementById('emission-text').style.color = activeMetal.color;
+
+            // Retorno instantâneo
+            electron.style.transform = 'translateY(0px)';
+            electronPath.style.width = '128px';
+            electronPath.style.height = '128px';
+            electronPath.style.animationDuration = '4s';
+            electron.classList.remove('bg-white');
+            electron.classList.add('bg-cyan-400');
+            electron.style.boxShadow = `0 0 20px #22d3ee`;
+
+            // Criar múltiplos raios de fóton saindo do elétron
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => createPhotonRay(activeMetal.color), i * 30);
+            }
+
+            // Suavizar saída do flash
+            setTimeout(() => {
+                flash.style.opacity = '0';
+                nucleus.classList.remove('shake-atom');
+                document.getElementById('emission-text').style.opacity = '0';
+            }, 250);
+
+            await new Promise(r => setTimeout(r, 1000));
+            isAnimating = false;
+            jumpBtn.disabled = false;
+        }
+
+        function createPhotonRay(color) {
+            const ray = document.createElement('div');
+            ray.className = 'photon-ray';
+
+            // Pega posição atual do elétron para o ponto de origem
+            const eRect = electron.getBoundingClientRect();
+            const cRect = container.getBoundingClientRect();
+
+            const startX = eRect.left - cRect.left + eRect.width / 2;
+            const startY = eRect.top - cRect.top + eRect.height / 2;
+
+            ray.style.left = `${startX}px`;
+            ray.style.top = `${startY}px`;
+            ray.style.backgroundColor = color;
+            ray.style.boxShadow = `0 0 10px ${color}, 0 0 2px white`;
+
+            const angle = (Math.random() * 60) - 30; // Foca os raios em uma direção
+            // Baseia o ângulo na posição orbital para parecer que está saindo do átomo
+            const baseAngle = Math.atan2(startY - 225, startX - 225) * 180 / Math.PI;
+            const finalAngle = baseAngle + (Math.random() * 80 - 40);
+
+            const length = 200 + Math.random() * 300;
+
+            ray.style.width = `0px`;
+            ray.style.transform = `rotate(${finalAngle}deg)`;
+
+            container.appendChild(ray);
+
+            // Animação de tiro laser (Fóton)
+            ray.animate([
+                { width: '0px', opacity: 1, filter: 'brightness(2)' },
+                { width: `${length}px`, opacity: 0, filter: 'brightness(1)' }
+            ], {
+                duration: 500,
+                easing: 'ease-out'
+            }).onfinish = () => ray.remove();
+        }
+
+        jumpBtn.onclick = triggerJump;
+        selectMetal(metals[1]); // Começa com Sódio (clássico)
+    </script>
+</body>
+
+</html>
